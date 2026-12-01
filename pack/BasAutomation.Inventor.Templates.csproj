@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!-- Packs this repo as a dotnet new / Visual Studio template package.
+	     dotnet pack pack/BasAutomation.Inventor.Templates.csproj -p:Version=1.0.0 -o releases
+	     What a new add-in gets is decided by .template.config/template.json (sources include/exclude);
+	     this file only decides what goes into the package. -->
+	<PropertyGroup>
+		<PackageId>BasAutomation.Inventor.Templates</PackageId>
+		<PackageType>Template</PackageType>
+		<Version>0.0.0-dev</Version>
+		<Title>Autodesk Inventor add-in template</Title>
+		<Authors>Bas Automation Services</Authors>
+		<Description>dotnet new and Visual Studio template for Autodesk Inventor add-ins (2024-2027): ribbon, WPF UI, dependency injection, logging, tests and a WiX installer.</Description>
+		<PackageTags>autodesk;inventor;addin;add-in;template;wpf;dotnet-new</PackageTags>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<PackageProjectUrl>https://github.com/Bas-Automation-Services/InventorAddinTemplate</PackageProjectUrl>
+		<PackageIcon>icon.png</PackageIcon>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+
+		<TargetFramework>netstandard2.0</TargetFramework>
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<IncludeContentInPack>true</IncludeContentInPack>
+		<ContentTargetFolders>content</ContentTargetFolders>
+		<NoDefaultExcludes>true</NoDefaultExcludes>
+		<EnableDefaultItems>false</EnableDefaultItems>
+		<ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+		<NoWarn>$(NoWarn);NU5128</NoWarn>
+
+		<TemplateRoot>$(MSBuildThisFileDirectory)..\</TemplateRoot>
+		<TemplateOut>content\InventorAddin\</TemplateOut>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Content Include="$(TemplateRoot).template.config\**" PackagePath="$(TemplateOut).template.config\" />
+		<Content Include="$(TemplateRoot)src\**" Exclude="$(TemplateRoot)src\**\bin\**;$(TemplateRoot)src\**\obj\**;$(TemplateRoot)src\**\*.user" PackagePath="$(TemplateOut)src\" />
+		<Content Include="$(TemplateRoot)installer\**" PackagePath="$(TemplateOut)installer\" />
+		<Content Include="$(TemplateRoot).claude\skills\**" PackagePath="$(TemplateOut).claude\skills\" />
+		<Content Include="$(TemplateRoot)Directory.Build.props;$(TemplateRoot)Directory.Packages.props;$(TemplateRoot)build.config.json;$(TemplateRoot)MyAddin.sln;$(TemplateRoot)AGENTS.md;$(TemplateRoot)CLAUDE.md;$(TemplateRoot).gitignore;$(TemplateRoot).gitattributes"
+		         PackagePath="$(TemplateOut)" />
+
+		<None Include="$(TemplateRoot).template.config\icon.png" Pack="true" PackagePath="\" />
+		<None Include="$(TemplateRoot)README.md" Pack="true" PackagePath="\" />
+	</ItemGroup>
+</Project>

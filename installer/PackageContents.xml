@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage SchemaVersion="1.0" AutodeskProduct="Inventor" Name="MyAddin" Description="MyAddin for Autodesk Inventor" AppVersion="0.0.0-dev" FriendlyVersion="0.0.0-dev" ProductType="Application" SupportedLocales="Enu" AppNameSpace="appstore.exchange.autodesk.com" Author="Bas Automation Services" ProductCode="{A35BF192-8E9E-4596-AEA6-54F645056AE6}" UpgradeCode="{A35BF192-8E9E-4596-AEA6-54F645056AE7}">
+  <CompanyDetails Name="Bas Automation Services" Url="http://www.basautomationservices.com" Email="support@basautomationservices.com" Phone=" " />
+  <RuntimeRequirements />
+  <Components Description="part component">
+    <RuntimeRequirements OS="Win64" Platform="Inventor" SeriesMin="Ir28" SeriesMax="Ir28" />
+    <ComponentEntry AppName="MyAddin" Version="0.0.0-dev" ModuleName="./Contents/2024/Autodesk.MyAddin2024.Inventor.Addin" AppDescription="MyAddin" />
+  </Components>
+  <Components Description="part component">
+    <RuntimeRequirements OS="Win64" Platform="Inventor" SeriesMin="Ir29" SeriesMax="Ir29" />
+    <ComponentEntry AppName="MyAddin" Version="0.0.0-dev" ModuleName="./Contents/2025/Autodesk.MyAddin2025.Inventor.Addin" AppDescription="MyAddin" />
+  </Components>
+  <Components Description="part component">
+    <RuntimeRequirements OS="Win64" Platform="Inventor" SeriesMin="Ir30" SeriesMax="Ir30" />
+    <ComponentEntry AppName="MyAddin" Version="0.0.0-dev" ModuleName="./Contents/2026/Autodesk.MyAddin2026.Inventor.Addin" AppDescription="MyAddin" />
+  </Components>
+  <Components Description="part component">
+    <RuntimeRequirements OS="Win64" Platform="Inventor" SeriesMin="Ir31" SeriesMax="Ir31" />
+    <ComponentEntry AppName="MyAddin" Version="0.0.0-dev" ModuleName="./Contents/2027/Autodesk.MyAddin2027.Inventor.Addin" AppDescription="MyAddin" />
+  </Components>
+</ApplicationPackage>

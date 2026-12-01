@@ -1,0 +1,4 @@
+<Project>
+	<!-- Stops the repo's root Directory.Build.props (add-in TFM, Inventor version, metadata)
+	     from applying to the template pack project. -->
+</Project>

@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- TargetFramework inherited from Directory.Build.props (maps InventorVersion -> net8/net10)
+         so this harness matches MyAddin.UI/Inventor when building for Inventor 2027 (net10). -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MyAddin.UI\MyAddin.UI.csproj" />
+  </ItemGroup>
+
+</Project>

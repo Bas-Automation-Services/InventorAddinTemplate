@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Addin Type="Standard">
+  <ClassId>{A35BF192-8E9E-4596-AEA6-54F645056AE6}</ClassId>
+  <ClientId>{A35BF192-8E9E-4596-AEA6-54F645056AE6}</ClientId>
+  <DisplayName>MyAddin</DisplayName>
+  <Description>MyAddin Inventor Add-in</Description>
+  <Assembly>MyAddin.Addin.dll</Assembly>
+  <LoadOnStartUp>1</LoadOnStartUp>
+  <UserUnloadable>1</UserUnloadable>
+  <Hidden>0</Hidden>
+  <SupportedSoftwareVersionGreaterThan>28..</SupportedSoftwareVersionGreaterThan>
+  <SupportedSoftwareVersionLessThan>30..</SupportedSoftwareVersionLessThan>
+  <DataVersion>1</DataVersion>
+  <UserInterfaceVersion>1</UserInterfaceVersion>
+  <LoadBehavior>0</LoadBehavior>
+</Addin>

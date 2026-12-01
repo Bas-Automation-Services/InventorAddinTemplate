@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Bas Automation Services",
+  "classifications": ["Autodesk", "Inventor", "Add-in", "WPF"],
+  "identity": "BasAutomation.InventorAddin",
+  "name": "Inventor Add-in",
+  "shortName": "inventor-addin",
+  "description": "An Autodesk Inventor add-in (2024-2027) with a ribbon, WPF UI, dependency injection, Serilog logging, tests and a WiX installer. Built on BasAutomation.Inventor.Core.",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sourceName": "MyAddin",
+  "defaultName": "InventorAddin1",
+  "preferNameDirectory": true,
+  "symbols": {
+    "Company": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Company name for the assembly info, add-in manifest and installer.",
+      "defaultValue": "My Company",
+      "replaces": "Bas Automation Services"
+    },
+    "CompanyUrl": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Company website, shown in the Autodesk app package.",
+      "defaultValue": "https://example.com",
+      "replaces": "http://www.basautomationservices.com"
+    },
+    "SupportEmail": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Support email address, shown in the Autodesk app package.",
+      "defaultValue": "support@example.com",
+      "replaces": "support@basautomationservices.com"
+    },
+    "Year": {
+      "type": "generated",
+      "generator": "now",
+      "parameters": { "format": "yyyy" }
+    },
+    "CopyrightLine": {
+      "type": "generated",
+      "generator": "join",
+      "replaces": "Copyright © 2025 Bas Automation Services. All rights reserved.",
+      "parameters": {
+        "symbols": [
+          { "type": "const", "value": "Copyright © " },
+          { "type": "ref", "value": "Year" },
+          { "type": "const", "value": " " },
+          { "type": "ref", "value": "Company" },
+          { "type": "const", "value": ". All rights reserved." }
+        ]
+      }
+    },
+    "SolutionFile": {
+      "type": "generated",
+      "generator": "join",
+      "replaces": "MyAddin.Dev.sln",
+      "parameters": {
+        "symbols": [
+          { "type": "ref", "value": "name" },
+          { "type": "const", "value": ".sln" }
+        ]
+      }
+    }
+  },
+  "guids": [
+    "827C3C00-FBBB-4B34-9856-0A8C21ACE7E6",
+    "C5CED3A0-219E-AC03-5A15-484E0379E023",
+    "9D2F1DB7-34AC-3A20-397C-C8C76F399360",
+    "605591CC-0B03-98F3-7AF0-7B76E3D24433",
+    "C8DACCF5-E3C7-C085-B308-7BF5455AAC8F",
+    "09706412-4C04-1ACE-3F26-D9ECFA8DF380",
+    "2F30E778-E4E4-0569-B44F-788B3164C7DC",
+    "5B892AC7-F086-472B-A6D8-71E586A82D3A",
+    "A35BF192-8E9E-4596-AEA6-54F645056AE6",
+    "946D7DDB-9479-4927-94C6-C7CD22B4D294",
+    "AB1DB387-8076-4B00-9D12-EB30C5A51322",
+    "B7E4D2A1-3F58-4C9E-A6D2-1E8F7C3B5A40",
+    "A35BF192-8E9E-4596-AEA6-54F645056AE7",
+    "D4E5F6A7-B8C9-4012-A3B4-C5D6E7F8A9B0"
+  ],
+  "sources": [
+    {
+      "source": "./",
+      "target": "./",
+      "include": [
+        "src/**",
+        "installer/**",
+        "Directory.Build.props",
+        "Directory.Packages.props",
+        "build.config.json",
+        "MyAddin.sln",
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".claude/skills/**",
+        ".gitignore",
+        ".gitattributes"
+      ],
+      "exclude": [
+        "**/bin/**",
+        "**/obj/**",
+        "**/.vs/**",
+        "**/*.user",
+        "src/Directory.Build.targets"
+      ]
+    }
+  ]
+}

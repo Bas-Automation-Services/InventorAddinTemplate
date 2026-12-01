@@ -1,0 +1,33 @@
+<Project>
+	<!-- Import parent (InventorSuite) if this repo is used as a submodule -->
+	<Import Project="$(MSBuildThisFileDirectory)..\..\Directory.Build.props"
+	        Condition="Exists('$(MSBuildThisFileDirectory)..\..\Directory.Build.props')" />
+
+	<PropertyGroup>
+		<!-- Default to local Inventor submodule when standalone -->
+		<InventorRoot Condition="'$(InventorRoot)' == ''">$(MSBuildThisFileDirectory)Inventor\</InventorRoot>
+
+		<!-- Build Configuration -->
+		<Version>0.0.0.1</Version>
+		<InventorVersion Condition="'$(InventorVersion)' == ''">2026</InventorVersion>
+		<!-- Inventor 2027 hosts on .NET 10; 2024-2026 on .NET 8. Derive the TFM from the
+		     Inventor version being built so the ALC implementation lands in the right
+		     common\<tfm>\runtime folder. -->
+		<TargetFramework Condition="'$(InventorVersion)' == '2027'">net10.0-windows</TargetFramework>
+		<TargetFramework Condition="'$(TargetFramework)' == ''">net8.0-windows</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<Copyright>Copyright © 2025 Bas Automation Services. All rights reserved.</Copyright>
+
+		<!-- Product Information -->
+		<Product>MyAddin</Product>
+		<Company>Bas Automation Services</Company>
+		<Description>MyAddin for Autodesk Inventor</Description>
+		<Author>Bas Automation Services</Author>
+
+		<!-- Installer Configuration -->
+		<BundleName>MyAddin</BundleName>
+		<AddinBaseName>Autodesk.MyAddin</AddinBaseName>
+		<InventorVersions>2024,2025,2026,2027</InventorVersions>
+	</PropertyGroup>
+</Project>

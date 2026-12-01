@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Models, interfaces and logic without Inventor: keep this project free of the Inventor
+       interop and BasAutomation.Inventor.Core, so everything in it can be unit-tested. -->
+  <ItemGroup>
+    <None Update="appSettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

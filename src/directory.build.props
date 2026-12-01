@@ -1,0 +1,11 @@
+<Project>
+	<!-- Import root Directory.Build.props (InventorRoot, product metadata) -->
+	<Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+	<!-- Auto-detect: use ProjectReferences when submodules are present, PackageReferences otherwise -->
+	<PropertyGroup>
+		<_SubmoduleMarker>$([MSBuild]::NormalizePath('$(MSBuildThisFileDirectory)', '..', 'Inventor', 'src', 'BasAutomation.Inventor.Core', 'BasAutomation.Inventor.Core.csproj'))</_SubmoduleMarker>
+		<UseProjectReferences Condition="'$(UseProjectReferences)' == '' And Exists('$(_SubmoduleMarker)')">true</UseProjectReferences>
+		<UseProjectReferences Condition="'$(UseProjectReferences)' == ''">false</UseProjectReferences>
+	</PropertyGroup>
+</Project>
