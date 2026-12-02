@@ -1,0 +1,10 @@
+<Project>
+	<!-- The add-in builds on the BasAutomation.Inventor libraries' source, in Inventor\.
+	     Without it the project references fail with a less helpful message. The library
+	     projects pick up this file too (they have no Directory.Build.targets of their own);
+	     InventorRoot is only set for the add-in's projects. -->
+	<Target Name="CheckBasAutomationInventor" BeforeTargets="CollectPackageReferences;PrepareForBuild"
+	        Condition="'$(InventorRoot)' != '' And !Exists('$(InventorRoot)src\BasAutomation.Inventor.Core\BasAutomation.Inventor.Core.csproj')">
+		<Error Text="The BasAutomation.Inventor libraries are missing from $(InventorRoot). Add them as a git submodule from the solution folder: git submodule add https://github.com/Bas-Automation-Services/BasAutomation.Inventor Inventor" />
+	</Target>
+</Project>

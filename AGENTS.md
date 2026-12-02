@@ -48,7 +48,9 @@ Step-by-step recipes. Claude Code runs them as skills; other agents: read and fo
 ## Build and test
 
 Inventor must be installed: the projects compile against the interop in
-`C:\Program Files\Autodesk\Inventor <version>\Bin\Public Assemblies`.
+`C:\Program Files\Autodesk\Inventor <version>\Bin\Public Assemblies`. The BasAutomation.Inventor
+libraries are a git submodule in `Inventor\`, built from source with the add-in. If `Inventor\`
+is empty, run `git submodule update --init`.
 
 ```
 dotnet build MyAddin.sln -c Debug -p:InventorVersion=2026
@@ -100,15 +102,17 @@ dotnet test src/MyAddin.Core.Tests -p:InventorVersion=2026
   Logs go to `%APPDATA%\MyAddin\logs` (`AppDataFolder` in `src/MyAddin.Core/appSettings.json`).
 - User settings: `AppSettings` in `.Core`, stored as `settings.json` in the app data folder.
 - Package versions live in `Directory.Packages.props` (central package management), not in
-  the `.csproj` files.
+  the `.csproj` files. Packages the libraries also use get their version from
+  `Inventor\Build\Packages.Shared.props`; add only new packages to `Directory.Packages.props`.
 
 ## Never
 
 - Never reference Inventor from `.Core` or `.UI`.
 - Never change `AddInClientId` in `Implementation/Plugin.cs`, the `[Guid]` on
-  `Addin/Plugin.cs`, or the GUIDs in `installer/` and `build.config.json`: installed copies
-  and upgrades depend on them. The two add-in ids must stay equal.
+  `Addin/Plugin.cs`, or the GUIDs in `installer/`: installed copies and upgrades depend on
+  them. The two add-in ids must stay equal.
 - Never add references to `MyAddin.Addin`: it runs in Inventor's shared load context.
+- Never edit files in `Inventor\`: it is the libraries' submodule, shared with other add-ins.
 - Never commit Autodesk's interop DLLs; they are not redistributable.
 - Never run code that changes documents in the user's Inventor session without asking.
 

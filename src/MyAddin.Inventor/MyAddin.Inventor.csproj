@@ -5,9 +5,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="BasAutomation.Inventor.Core" />
-
-		<PackageReference Include="Newtonsoft.Json" />
 		<PackageReference Include="CommunityToolkit.Mvvm" />
 		<PackageReference Include="Microsoft.Extensions.DependencyInjection" />
 		<PackageReference Include="Microsoft.Extensions.Hosting" />
@@ -15,12 +12,14 @@
 		<PackageReference Include="Serilog.Extensions.Logging" />
 		<PackageReference Include="Serilog.Sinks.File" />
 		<PackageReference Include="Serilog.Sinks.Trace" />
-		<PackageReference Include="System.ComponentModel.Composition" />
-		<PackageReference Include="netDxf" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\MyAddin.Core\MyAddin.Core.csproj" />
+		<ProjectReference Include="$(InventorRoot)src\BasAutomation.Inventor.Core\BasAutomation.Inventor.Core.csproj" />
 	</ItemGroup>
+
+	<!-- The Inventor interop, from the installed Inventor $(InventorVersion). -->
+	<Import Project="$(InventorRoot)Build\Inventor.targets" />
 
 </Project>

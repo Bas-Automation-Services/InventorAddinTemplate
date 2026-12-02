@@ -8,4 +8,7 @@
 		<ProjectReference Include="..\MyAddin.Inventor\MyAddin.Inventor.csproj" />
 	</ItemGroup>
 
+	<!-- The Inventor interop, from the installed Inventor $(InventorVersion). -->
+	<Import Project="$(InventorRoot)Build\Inventor.targets" />
+
 </Project>

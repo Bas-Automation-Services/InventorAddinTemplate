@@ -5,8 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="BasAutomation.UI" />
-
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Hosting" />
@@ -22,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MyAddin.Core\MyAddin.Core.csproj" />
+    <ProjectReference Include="$(InventorRoot)Core\src\BasAutomation.UI\BasAutomation.UI.csproj" />
   </ItemGroup>
 
   <ItemGroup>

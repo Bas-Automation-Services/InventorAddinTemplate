@@ -1,7 +1,7 @@
 # Inventor Add-in Template
 
-A `dotnet new` and Visual Studio template for Autodesk Inventor add-ins (2024-2027), with the
-layering, loader, tests and AI-agent instructions already in place.
+A `dotnet new` template for Autodesk Inventor add-ins (2024-2027), with the layering, loader,
+tests, installer and AI-agent instructions already in place.
 
 ![A new add-in's ribbon tab in Inventor](docs/images/inventor-ribbon.png)
 
@@ -31,10 +31,11 @@ A new add-in comes with:
 - One build per Inventor version: .NET 8 for 2024-2026, .NET 10 for 2027.
 - Unit tests, Inventor integration tests, and a console app to try code against a running
   Inventor.
-- An Autodesk app bundle (`PackageContents.xml`) and a WiX installer source.
+- An Autodesk app bundle (`PackageContents.xml`) and a script that builds a WiX installer (MSI).
 - Instructions and skills for AI coding agents.
 
-It is built on [BasAutomation.Inventor.Core](https://github.com/Bas-Automation-Services/BasAutomation.Inventor).
+It is built on the [BasAutomation.Inventor](https://github.com/Bas-Automation-Services/BasAutomation.Inventor)
+libraries, which a new add-in includes as a git submodule and builds from source.
 
 ## Ready for AI coding agents
 
@@ -59,32 +60,43 @@ Ask for "a button that exports the selected parts to STEP" and the agent knows w
 piece goes, how to check it, and what it must not touch: the add-in ids, the installer GUIDs
 and your open documents.
 
-## Install
+## Get started
 
-```
-dotnet new install BasAutomation.Inventor.Templates
-```
+You need Autodesk Inventor (2024, 2025, 2026 or 2027), the .NET 8 SDK (and the .NET 10 SDK
+for Inventor 2027) and git.
 
-> The template and its library packages are on their way to nuget.org. Until they are there:
->
-> 1. Clone [BasAutomation.Inventor](https://github.com/Bas-Automation-Services/BasAutomation.Inventor)
->    and pack it: `dotnet pack BasAutomation.sln -c Release -o C:\nuget-local`, then add that
->    folder as a source: `dotnet nuget add source C:\nuget-local -n basautomation-local`.
-> 2. Clone this repo, pack the template with `.\create-release.ps1 -Version 1.0.0` and install it:
->    `dotnet new install releases\BasAutomation.Inventor.Templates.1.0.0.nupkg`.
+1. **Get the template** and install it in `dotnet new`:
 
-## Create an add-in
+   ```
+   git clone https://github.com/Bas-Automation-Services/InventorAddinTemplate
+   dotnet new install .\InventorAddinTemplate
+   ```
 
-**Visual Studio:** File > New > Project, search for "Inventor", pick **Inventor Add-in**. Fill in the
-company details on the next page.
+2. **Create an add-in:**
 
-**Command line:**
+   ```
+   dotnet new inventor-addin -n Contoso.Widgets --Company "Contoso" --CompanyUrl https://contoso.com --SupportEmail support@contoso.com
+   cd Contoso.Widgets
+   ```
 
-```
-dotnet new inventor-addin -n Contoso.Widgets --Company "Contoso" --CompanyUrl https://contoso.com --SupportEmail support@contoso.com
-```
+3. **Add the libraries** as a git submodule in `Inventor\`. The add-in builds them from source,
+   together with its own projects:
 
-| Option | Used for | Default |
+   ```
+   git init
+   git submodule add https://github.com/Bas-Automation-Services/BasAutomation.Inventor Inventor
+   ```
+
+4. **Build.** This builds for Inventor 2026 (the default) and deploys the add-in to where
+   Inventor loads it. Close Inventor first, then start it again to see the new ribbon tab.
+
+   ```
+   dotnet build Contoso.Widgets.sln
+   ```
+
+Or open `Contoso.Widgets.sln` in Visual Studio and build there.
+
+| `dotnet new` option | Used for | Default |
 |---|---|---|
 | `-n`, `--name` | Projects, namespaces, add-in name, installer | `InventorAddin1` |
 | `--Company` | Assembly info, add-in manifest, installer | `My Company` |
@@ -93,6 +105,10 @@ dotnet new inventor-addin -n Contoso.Widgets --Company "Contoso" --CompanyUrl ht
 
 Every new add-in gets new GUIDs: the COM class id, the installer product and upgrade codes,
 and the solution's project ids.
+
+Someone else cloning your add-in gets the libraries with it:
+`git clone --recurse-submodules <your repo>`, or `git submodule update --init` after a plain
+clone. Without them the build stops with a message that says so.
 
 ## What you get
 
@@ -104,10 +120,12 @@ Contoso.Widgets/
 ├── .claude/skills/                    add-command, add-page, try-in-inventor
 ├── Contoso.Widgets.sln
 ├── Directory.Build.props              Name, company, Inventor version (default 2026), target framework
-├── Directory.Packages.props           All package versions, in one place
+├── Directory.Packages.props           Packages this add-in adds; the libraries' versions come from Inventor\
+├── build-msi.ps1                      Builds every Inventor version and the MSI
+├── Inventor/                          The BasAutomation.Inventor libraries (git submodule, step 3)
 ├── installer/
 │   ├── PackageContents.xml            Autodesk app bundle manifest: one entry per Inventor version
-│   └── Product.wxs                    WiX v4 source for an MSI
+│   └── Product.wxs                    WiX source for the MSI
 └── src/
     ├── Contoso.Widgets.Core/          Models, interfaces, settings. No Inventor
     │   ├── Documents/                 DocumentSummary, IActiveDocumentReader
@@ -183,7 +201,7 @@ different versions of the same library can break each other. The template avoids
 - **`.Addin`** is a tiny COM-visible shim. It is all that lands in Inventor's default load
   context, together with the `BasAutomation.Inventor.Loader` DLL.
 - The shim loads **`.Implementation`** and everything it depends on (your projects, NuGet
-  packages, `BasAutomation.*`) from a `runtime` folder into the add-in's own
+  packages, the `BasAutomation.*` libraries) from a `runtime` folder into the add-in's own
   `AssemblyLoadContext`.
 
 A build puts the add-in where Inventor finds it, as an Autodesk app bundle:
@@ -209,11 +227,13 @@ dotnet test src/Contoso.Widgets.Core.Tests -p:InventorVersion=2026
 ```
 
 - **`InventorVersion`** is 2024, 2025, 2026 (the default, set in `Directory.Build.props`) or
-  2027. 2027 builds for .NET 10 and needs the .NET 10 SDK.
+  2027. 2027 builds for .NET 10 and needs the .NET 10 SDK. Visual Studio builds for the
+  default in `Directory.Build.props`; change it there to build for another version.
 - **Every build deploys** to `ApplicationPlugins` (above). Close Inventor first: it locks the
   DLLs. Add `-p:DevDeployBundle=false` to only compile.
-- **Debug in Inventor:** set `.Addin` as the startup project and press F5. Its launch profiles
-  start Inventor under the debugger, so breakpoints in your commands are hit.
+- **Debug in Inventor:** set `.Addin` as the startup project, pick the launch profile of the
+  Inventor you build for and press F5. Inventor starts under the debugger, so breakpoints in
+  your commands are hit. The profile only chooses which Inventor starts.
 - **Try Inventor code without restarting Inventor:** put the call in `ConsoleApp/Program.cs`
   and run it against the Inventor you have open.
 - **Work on the UI without Inventor:** run `Executable`. It shows the same window on the
@@ -229,21 +249,44 @@ or enable Windows long paths, otherwise you can hit the 260-character path limit
 
 ## Installer
 
-`installer/` holds the app bundle manifest (`PackageContents.xml`, which the build also deploys)
-and a WiX v4 source (`Product.wxs`) that installs the same bundle layout. Building the MSI is
-not scripted in this template yet.
+`build-msi.ps1` builds the add-in for every Inventor version and packs it into one MSI in
+`output\`. It needs the WiX CLI:
+
+```
+dotnet tool install --global wix
+wix extension add --global WixToolset.UI.wixext
+.\build-msi.ps1 -Version 1.0.0
+```
+
+The MSI installs for all users, into the same `C:\ProgramData\Autodesk\ApplicationPlugins\`
+bundle that a local build deploys to. `-InventorVersions 2026,2027` builds only those versions;
+the others get no files in the MSI. The MSI is not signed, and `installer/license.rtf` is a
+placeholder licence text to replace with your own.
+
+## Updating the libraries
+
+The submodule stays on the commit you added until you move it:
+
+```
+git submodule update --remote Inventor
+git commit -am "Update BasAutomation.Inventor"
+```
 
 ## Working on the template
 
-This repo is itself a working add-in called `MyAddin`. Creating a project replaces `MyAddin` with
-your name everywhere, including inside file names. That is why the placeholder is a word that
-appears nowhere else. Don't use it inside class names (`MyAddinCommand` would become
-`Contoso.WidgetsCommand`).
+This repo is itself a working add-in called `MyAddin`. To build it, put the libraries in
+`Inventor\` the same way:
+`git clone https://github.com/Bas-Automation-Services/BasAutomation.Inventor Inventor`.
 
-To test a change, pack the template, create an add-in from it and build it:
+Creating a project replaces `MyAddin` with your name everywhere, including inside file names.
+That is why the placeholder is a word that appears nowhere else. Don't use it inside class
+names (`MyAddinCommand` would become `Contoso.WidgetsCommand`).
+
+To test a change, create an add-in from the template the way the steps above do, and build it
+for every Inventor version:
 
 ```
-.\build\Test-Template.ps1
+.\build\Test-Template.ps1 -InventorVersions 2024,2025,2026,2027
 ```
 
 ## Made by Bas Automation Services

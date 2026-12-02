@@ -90,8 +90,9 @@
         "src/**",
         "installer/**",
         "Directory.Build.props",
+        "Directory.Build.targets",
         "Directory.Packages.props",
-        "build.config.json",
+        "build-msi.ps1",
         "MyAddin.sln",
         "AGENTS.md",
         "CLAUDE.md",
@@ -103,8 +104,7 @@
         "**/bin/**",
         "**/obj/**",
         "**/.vs/**",
-        "**/*.user",
-        "src/Directory.Build.targets"
+        "**/*.user"
       ]
     }
   ]

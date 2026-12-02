@@ -11,6 +11,10 @@
     "Inventor 2026": {
       "commandName": "Executable",
       "executablePath": "C:\\Program Files\\Autodesk\\Inventor 2026\\Bin\\Inventor.exe"
+    },
+    "Inventor 2027": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Program Files\\Autodesk\\Inventor 2027\\Bin\\Inventor.exe"
     }
   }
 }

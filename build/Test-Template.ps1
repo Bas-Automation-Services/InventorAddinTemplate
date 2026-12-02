@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-Packs the template, creates an add-in from it and builds that add-in.
+Installs the template from this folder, creates an add-in from it, adds the libraries as a
+submodule and builds the add-in: the steps in the README.
 
 The template is installed into a private template store (--debug:custom-hive), so your own
 `dotnet new` list is not touched. Fails when:
@@ -13,26 +14,27 @@ The template is installed into a private template store (--debug:custom-hive), s
 Inventor versions to build the generated add-in for. Inventor must be installed for each.
 
 .PARAMETER WorkDir
-Where to pack and generate. Keep it short: the add-in's build output is nested deep.
+Where to generate. Keep it short: the add-in's build output is nested deep.
 
-.PARAMETER LocalFeed
-Extra NuGet folder for packages that are not on nuget.org yet.
+.PARAMETER Libraries
+Git URL or local repo of BasAutomation.Inventor to add as the submodule. Defaults to the
+public GitHub repo, which is what users get.
 #>
 param(
     [string[]]$InventorVersions = @('2026'),
     [string]$WorkDir = (Join-Path $env:TEMP 'iat'),
-    [string]$LocalFeed = (Join-Path (Split-Path $PSScriptRoot -Parent) 'local-packages')
+    [string]$Libraries = 'https://github.com/Bas-Automation-Services/BasAutomation.Inventor'
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 $name = 'Contoso.Widgets'
 $hive = Join-Path $WorkDir 'hive'
-$pkgDir = Join-Path $WorkDir 'pkg'
 $gen = Join-Path $WorkDir $name
 
 function Invoke-Native([string]$what, [scriptblock]$cmd) {
     Write-Host "== $what" -ForegroundColor Cyan
+    $ErrorActionPreference = 'Continue'   # git and dotnet write progress to stderr; the exit code decides
     & $cmd
     if ($LASTEXITCODE -ne 0) { throw "$what failed (exit $LASTEXITCODE)" }
 }
@@ -54,16 +56,21 @@ $vsTypeIds = @(
     '9A19103F-16F7-4668-BE54-9A1E7A4F7556', # SDK-style C# project
     '2150E333-8FDC-42A3-9474-1A3956D46DE8'  # solution folder
 )
-$shipped = git -C $repo ls-files -- src installer Directory.Build.props Directory.Packages.props build.config.json MyAddin.sln |
-    Where-Object { $_ -notmatch '\.(png|ico|nupkg)$' -and $_ -ne 'src/Directory.Build.targets' } |
+$shipped = git -C $repo ls-files -- src installer Directory.Build.props Directory.Packages.props MyAddin.sln |
+    Where-Object { $_ -notmatch '\.(png|ico)$' } |
     ForEach-Object { Join-Path $repo $_ }
 $unlisted = Get-Guids $shipped | Where-Object { $_ -notin $listed -and $_ -notin $vsTypeIds }
 if ($unlisted) { throw "GUIDs missing from template.json 'guids': $($unlisted -join ', ')" }
 
-# 2. Pack and install into a private template store.
-Invoke-Native 'Pack template' { dotnet pack (Join-Path $repo 'pack\BasAutomation.Inventor.Templates.csproj') -p:Version=0.0.0-test -o $pkgDir --nologo -v q }
-$nupkg = (Get-ChildItem $pkgDir -Filter '*.nupkg' | Select-Object -First 1).FullName
-Invoke-Native 'Install template' { dotnet new install $nupkg --debug:custom-hive $hive --force | Out-Null }
+# 2. Install into a private template store. In the source repo: from the public mirror (what
+#    users clone), because dotnet new would also pick up stray template copies under output\.
+$source = $repo
+$assemble = Join-Path $PSScriptRoot 'Assemble-TemplateMirror.ps1'
+if (Test-Path $assemble) {
+    $source = Join-Path $WorkDir 'InventorAddinTemplate'
+    & $assemble -OutputDir $source
+}
+Invoke-Native 'Install template' { dotnet new install $source --debug:custom-hive $hive --force | Out-Null }
 
 # 3. Create an add-in. A dotted name catches the placeholder ending up inside class names.
 Invoke-Native "Create $name" {
@@ -77,7 +84,7 @@ $agentFiles = 'AGENTS.md', 'CLAUDE.md', '.claude\skills\add-command\SKILL.md',
 $missing = $agentFiles | Where-Object { -not (Test-Path (Join-Path $gen $_)) }
 if ($missing) { throw "Agent files missing from the generated add-in: $($missing -join ', ')" }
 
-$genFiles = Get-ChildItem $gen -Recurse -File | Where-Object { $_.Extension -notin '.png', '.ico', '.nupkg' }
+$genFiles = Get-ChildItem $gen -Recurse -File | Where-Object { $_.Extension -notin '.png', '.ico' }
 $leftovers = $genFiles | Select-String -Pattern 'MyAddin' -SimpleMatch
 if ($leftovers) {
     $leftovers | ForEach-Object { Write-Host "  $($_.Path):$($_.LineNumber): $($_.Line.Trim())" }
@@ -95,21 +102,26 @@ if ($leaks) {
 $kept = Get-Guids $genFiles.FullName | Where-Object { $_ -in $listed }
 if ($kept) { throw "Template GUIDs not replaced in the generated add-in: $($kept -join ', ')" }
 
-# 5. Build and test. Packages not on nuget.org yet come from the local feed.
-if ($LocalFeed -and (Test-Path $LocalFeed)) {
-    @"
-<?xml version="1.0" encoding="utf-8"?>
-<configuration>
-  <packageSources>
-    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-    <add key="test-local" value="$LocalFeed" />
-  </packageSources>
-</configuration>
-"@ | Set-Content (Join-Path $gen 'nuget.config') -Encoding UTF8
-}
+# 5. The libraries as a submodule, as the README says. protocol.file.allow lets -Libraries be
+#    a local repo.
+Invoke-Native 'git init' { git -C $gen init -q }
+Invoke-Native 'Add libraries' { git -C $gen -c protocol.file.allow=always submodule add -q $Libraries Inventor }
+
+# 6. Build and test. First as Visual Studio builds: no InventorVersion on the command line, so
+#    the default from Directory.Build.props has to reach the library projects too.
+Invoke-Native 'Build with defaults' { dotnet build (Join-Path $gen "$name.sln") -c Release -p:DevDeployBundle=false -m:1 --nologo -v q }
 foreach ($v in $InventorVersions) {
-    Invoke-Native "Build for Inventor $v" { dotnet build (Join-Path $gen "$name.sln") -c Release -p:InventorVersion=$v -p:SignBinaries=false -p:DevDeployBundle=false -m:1 --nologo -v q }
+    Invoke-Native "Build for Inventor $v" { dotnet build (Join-Path $gen "$name.sln") -c Release -p:InventorVersion=$v -p:DevDeployBundle=false -m:1 --nologo -v q }
 }
+# The libraries must come from the submodule's source, never from a (cached) package.
+#    (BasAutomation.Geometry is a real nuget.org package; the libraries may use it.)
+$fromPackage = Get-ChildItem (Join-Path $gen 'src') -Recurse -Filter 'project.assets.json' | ForEach-Object {
+    (Get-Content $_.FullName -Raw | ConvertFrom-Json).libraries.PSObject.Properties |
+        Where-Object { $_.Name -like 'BasAutomation.*' -and $_.Name -notlike 'BasAutomation.Geometry/*' -and $_.Value.type -eq 'package' }
+}
+$built = Get-ChildItem (Join-Path $gen 'Inventor\src\BasAutomation.Inventor.Core\bin') -Recurse -Filter 'BasAutomation.Inventor.Core.dll' -ErrorAction SilentlyContinue
+if ($fromPackage -or -not $built) { throw "BasAutomation libraries came from a package instead of $gen\Inventor." }
+
 # A new add-in must not ship private libraries (licensing) or Syncfusion.
 $private = Get-ChildItem $gen -Recurse -File -Include '*Entitlement*.dll', 'Syncfusion*.dll', 'BasAutomation.UI.Syncfusion*.dll'
 if ($private) { throw "Private or Syncfusion DLLs in the generated add-in: $($private.Name -join ', ')" }

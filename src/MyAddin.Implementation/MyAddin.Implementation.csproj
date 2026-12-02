@@ -2,17 +2,11 @@
 
 	<!-- The "fat" add-in assembly: plugin, commands, services. Loaded by the COM-registered
 	     shim (MyAddin.Addin) into a private AssemblyLoadContext from a runtime/ folder.
-	     Build wiring (runtime/ output, deps.json, dev-deploy) comes from the
-	     BasAutomation.Inventor.Loader package's Implementation.targets. -->
+	     Build wiring (runtime/ output, deps.json, dev deploy) comes from the Loader's
+	     Implementation.targets. -->
 	<PropertyGroup>
 		<AddinProjectName>MyAddin.Addin</AddinProjectName>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<!-- build-only: this project needs Implementation.targets, not the Loader DLL
-		     (it derives RibbonPluginBase from the Core package, not RibbonPluginShim). -->
-		<PackageReference Include="BasAutomation.Inventor.Loader" GeneratePathProperty="true" IncludeAssets="build" />
-	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\MyAddin.Inventor\MyAddin.Inventor.csproj" />
@@ -38,8 +32,10 @@
 		</EmbeddedResource>
 	</ItemGroup>
 
-	<!-- Imported at the bottom so $(PkgBasAutomation_Inventor_Loader) is populated (restore-time). -->
-	<Import Project="$(PkgBasAutomation_Inventor_Loader)\build\Implementation.targets"
-	        Condition="'$(PkgBasAutomation_Inventor_Loader)' != ''" />
+	<Import Project="$(InventorRoot)src\BasAutomation.Inventor.Loader\build\Implementation.targets"
+	        Condition="Exists('$(InventorRoot)src\BasAutomation.Inventor.Loader\build\Implementation.targets')" />
+
+	<!-- The Inventor interop, from the installed Inventor $(InventorVersion). -->
+	<Import Project="$(InventorRoot)Build\Inventor.targets" />
 
 </Project>

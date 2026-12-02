@@ -1,10 +1,6 @@
 <Project>
-	<!-- Import parent (InventorSuite) if this repo is used as a submodule -->
-	<Import Project="$(MSBuildThisFileDirectory)..\..\Directory.Build.props"
-	        Condition="Exists('$(MSBuildThisFileDirectory)..\..\Directory.Build.props')" />
-
 	<PropertyGroup>
-		<!-- Default to local Inventor submodule when standalone -->
+		<!-- The BasAutomation.Inventor libraries, as a git submodule in Inventor\ (see README). -->
 		<InventorRoot Condition="'$(InventorRoot)' == ''">$(MSBuildThisFileDirectory)Inventor\</InventorRoot>
 
 		<!-- Build Configuration -->

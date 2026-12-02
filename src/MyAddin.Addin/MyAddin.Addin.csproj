@@ -1,39 +1,24 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<!-- COM-registered ALC shim. A thin DLL that Inventor's comhost activates; it owns the
-	     [ComVisible]/[Guid] type and forwards to the real plugin in MyAddin.Implementation,
-	     loaded into a private AssemblyLoadContext from runtime/. All the comhost / CLSID-map /
-	     manifest / per-version output / deploy wiring comes from the
-	     BasAutomation.Inventor.Loader package's Shim.targets. -->
+	<!-- COM-registered shim: the small DLL Inventor activates. It owns the [ComVisible]/[Guid]
+	     type and forwards to the real plugin in MyAddin.Implementation, which it loads into a
+	     private AssemblyLoadContext from the runtime folder. The comhost, CLSID map, per-version
+	     output and dev deploy come from the Loader's Shim.targets. -->
 	<PropertyGroup>
 		<ShimClsidGuid>A35BF192-8E9E-4596-AEA6-54F645056AE6</ShimClsidGuid>
 		<ShimClsidTypeName>MyAddin.Addin.Plugin</ShimClsidTypeName>
-		<!-- The shim never references Core (package or project) — only the Loader package +
-		     Inventor.Interop. Opt out of the src dev-mode auto-toggle so src/Directory.Build.targets
-		     does NOT inject the submodule Core ProjectReference + Inventor.targets into this thin
-		     shim (which would drag Core's whole closure into the shim folder and break ALC isolation). -->
-		<UseProjectReferences>false</UseProjectReferences>
-		<!-- The shim is deliberately thin: its only runtime dependency is the Loader. Disable
-		     central transitive pinning here so the implementation's transitive package closure
-		     (pulled in via the build-only project reference below) is NOT pinned and copied into
-		     the shim folder — those fat libs belong only in the isolated common\<tfm>\runtime\. -->
-		<CentralPackageTransitivePinningEnabled>false</CentralPackageTransitivePinningEnabled>
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- Supplies RibbonPluginShim + the Loader DLL (kept in the shim's folder / default ALC). -->
-		<PackageReference Include="BasAutomation.Inventor.Loader" GeneratePathProperty="true" />
+		<!-- RibbonPluginShim. The Loader is the shim's only dependency and lands next to it. -->
+		<ProjectReference Include="$(InventorRoot)src\BasAutomation.Inventor.Loader\BasAutomation.Inventor.Loader.csproj" />
 	</ItemGroup>
 
-	<!-- NOTE: the shim does NOT ProjectReference MyAddin.Implementation. A build-only P2P
-	     would drag the implementation's transitive package closure into the shim's restore
-	     graph (the template uses CPM transitive pinning), and CopyLocalLockFileAssemblies would
-	     copy those fat libs into the thin shim folder — breaking ALC isolation. Build order is
-	     expressed as a solution-level dependency (MyAddin.Addin depends on MyAddin.Implementation)
-	     in both .sln files instead, which orders the build without flowing assets. -->
+	<!-- The shim does not reference MyAddin.Implementation: that would copy the implementation's
+	     dependencies into the shim folder and defeat the isolation. Build order comes from a
+	     solution-level dependency (MyAddin.Addin depends on MyAddin.Implementation) instead. -->
 
-	<!-- Imported at the bottom so $(PkgBasAutomation_Inventor_Loader) is populated (restore-time). -->
-	<Import Project="$(PkgBasAutomation_Inventor_Loader)\build\Shim.targets"
-	        Condition="'$(PkgBasAutomation_Inventor_Loader)' != ''" />
+	<Import Project="$(InventorRoot)src\BasAutomation.Inventor.Loader\build\Shim.targets"
+	        Condition="Exists('$(InventorRoot)src\BasAutomation.Inventor.Loader\build\Shim.targets')" />
 
 </Project>
